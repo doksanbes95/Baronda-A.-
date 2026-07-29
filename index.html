@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BARONDA - Profesyonel Bahis Takip Sistemi</title>
+    <!-- Tailwind CSS ve Tailwind Icons için CDN bağlantıları -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col justify-between">
+
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- Başlık Bölümü -->
+        <header class="flex justify-between items-center mb-8 border-b border-slate-800 pb-4">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-chart-line text-emerald-500 text-3xl"></i>
+                <div>
+                    <h1 class="text-2xl font-black tracking-wider text-white">BARONDA</h1>
+                    <p class="text-xs text-slate-400">Güncellenmiş Sistem ve Özellik Rehberi Entegrasyonu</p>
+                </div>
+            </div>
+            <div class="text-xs bg-slate-800 text-emerald-400 px-3 py-1.5 rounded-full border border-slate-700">
+                <i class="fa-solid fa-database mr-1"></i> Tarayıcı Hafızası Aktif
+            </div>
+        </header>
+
+        <!-- Finansal Özet ve Kar/Zarar Paneli -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <!-- Toplam Yatırım -->
+            <div class="bg-slate-900 border border-slate-850 p-5 rounded-xl shadow-lg flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Toplam Yatırım</p>
+                    <h3 id="panel-total-investment" class="text-2xl font-bold text-white mt-1">0.00 ₺</h3>
+                </div>
+                <div class="bg-slate-800/80 text-blue-400 p-3 rounded-lg text-xl">
+                    <i class="fa-solid fa-wallet"></i>
+                </div>
+            </div>
+
+            <!-- Olası / Kazanılan -->
+            <div class="bg-slate-900 border border-slate-850 p-5 rounded-xl shadow-lg flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Kazanılan Getiri</p>
+                    <h3 id="panel-total-winnings" class="text-2xl font-bold text-emerald-400 mt-1">0.00 ₺</h3>
+                </div>
+                <div class="bg-slate-800/80 text-emerald-400 p-3 rounded-lg text-xl">
+                    <i class="fa-solid fa-hand-holding-dollar"></i>
+                </div>
+            </div>
+
+            <!-- Net Kar / Zarar -->
+            <div class="bg-slate-900 border border-slate-850 p-5 rounded-xl shadow-lg flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Net Kar / Zarar</p>
+                    <h3 id="panel-net-profit" class="text-2xl font-bold mt-1">0.00 ₺</h3>
+                </div>
+                <div id="panel-net-profit-icon-container" class="bg-slate-800/80 p-3 rounded-lg text-xl">
+                    <i id="panel-net-profit-icon" class="fa-solid fa-scale-balanced"></i>
+                </div>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Kupon Ekleme Formu -->
+            <aside class="lg:col-span-1">
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl shadow-xl sticky top-6">
+                    <h2 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-square-plus text-emerald-500"></i> Yeni Kupon Ekle
+                    </h2>
+                    <form id="coupon-form" class="space-y-4">
+                        <!-- Tarih (Otomatik bugünün tarihi atanır) -->
+                        <div>
+                            <label class="block text-xs text-slate-400 font-medium mb-1">Tarih</label>
+                            <input type="date" id="coupon-date" required
+                                class="w-full bg-slate-950 border border-slate-800 text-slate-200 rounded-lg p-2.5 focus:outline-none focus:border-emerald-500 text-sm">
+                        </div>
+
+                        <!-- Maç Adı -->
+                        <div>
+                            <label class="block text-xs text-slate-400 font-medium mb-1">Maç Adı</label>
+                            <input type="text" id="coupon-match" required placeholder="Örn: Galatasaray - Fenerbahçe"
+                                class="w-full bg-slate-950 border border-slate-800 text-slate-200 rounded-lg p-2.5 focus:outline-none focus:border-emerald-500 text-sm">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <!-- Bahis Türü -->
+                            <div>
+                                <label class="block text-xs text-slate-400 font-medium mb-1">Bahis Türü</label>
+                                <input type="text" id="coupon-type" required placeholder="Örn: MS 1"
+                                    class="w-full bg-slate-950 border border-slate-800 text-slate-200 rounded-lg p-2.5 focus:outline-none focus:border-emerald-500 text-sm">
+                            </div>
+
+                            <!-- Maç Skoru -->
+                            <div>
+                                <label class="block text-xs text-slate-400 font-medium mb-1">Maç Skoru (Opsiyonel)</label>
+                                <input type="text" id="coupon-score" placeholder="Örn: 2-1"
+                                    class="w-full bg-slate-950 border border-slate-800 text-slate-200 rounded-lg p-2.5 focus:outline-none focus:border-emerald-500 text-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <!-- Oran -->
+                            <div>
+                                <label class="block text-xs text-slate-400 font-medium mb-1">Maç Oranı</label>
+                                <input type="number" step="0.01" min="1" id="coupon-odds" required placeholder="1.85"
+                                    class="w-full bg-slate-950 border border-slate-800 text-slate-200 rounded-lg p-2.5 focus:outline-none focus:border-emerald-500 text-sm">
+                            </div>
+
+                            <!-- Tutar -->
+                            <div>
+                                <label class="block text-xs text-slate-400 font-medium mb-1">Yatırılan Tutar (₺)</label>
+                                <input type="number" step="1" min="1" id="coupon-amount" required placeholder="100"
+                                    class="w-full bg-slate-950 border border-slate-800 text-slate-200 rounded-lg p-2.5 focus:outline-none focus:border-emerald-500 text-sm">
+                            </div>
+                        </div>
+
+                        <!-- Otomatik Kazanç (Read-only) -->
+                        <div class="bg-slate-950 p-3 rounded-lg border border-slate-850">
+                            <span class="block text-xs text-slate-500 font-medium">Olası Kazanç</span>
+                            <div class="flex items-center mt-1">
+                                <span class="text-emerald-500 font-bold text-lg" id="display-possible-win">0.00 ₺</span>
+                            </div>
+                        </div>
+
+                        <!-- Kaydet Butonu -->
+                        <button type="submit"
+                            class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-lg transition duration-200 text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check"></i> Kuponu Kaydet
+                        </button>
+                    </form>
+                </div>
+            </aside>
+
+            <!-- Dinamik Kupon Geçmişi ve Tablo Yönetimi -->
+            <main class="lg:col-span-2">
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl shadow-xl">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-list text-emerald-500"></i> Kupon Geçmişi
+                        </h2>
+                        <span id="coupon-count" class="text-xs bg-slate-800 text-slate-400 px-2 py-1 rounded border border-slate-700">0 Kupon</span>
+                    </div>
+
+                    <!-- Responsive Tablo Kapsayıcısı -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-800 text-slate-400 text-xs uppercase tracking-wider">
+                                    <th class="py-3 px-4">Tarih</th>
+                                    <th class="py-3 px-4">Maç & Detay</th>
+                                    <th class="py-3 px-4 text-center">Oran / Tutar</th>
+                                    <th class="py-3 px-4 text-right">Olası Kazanç</th>
+                                    <th class="py-3 px-4 text-center">Durum</th>
+                                    <th class="py-3 px-4 text-center">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="coupon-table-body" class="divide-y divide-slate-850">
+                                <!-- JS ile dinamik doldurulur -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Tablo Boş Durumu -->
+                    <div id="empty-state" class="text-center py-12 text-slate-500 hidden">
+                        <i class="fa-regular fa-folder-open text-4xl mb-3 block"></i>
+                        Henüz kayıtlı bir kupon bulunmuyor. Sol panelden ilk kuponunu ekleyebilirsin.
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-900 py-4 mt-12 text-center text-xs text-slate-500">
+        BARONDA &copy; 2026. Tüm Hakları Saklıdır.
+    </footer>
+
+    <!-- JS Mantığı -->
+    <script>
+        // DOM Elemanları
+        const couponForm = document.getElementById('coupon-form');
+        const dateInput = document.getElementById('coupon-date');
+        const oddsInput = document.getElementById('coupon-odds');
+        const amountInput = document.getElementById('coupon-amount');
+        const displayPossibleWin = document.getElementById('display-possible-win');
+        
+        const tableBody = document.getElementById('coupon-table-body');
+        const emptyState = document.getElementById('empty-state');
+        const couponCountLabel = document.getElementById('coupon-count');
+
+        const panelTotalInvestment = document.getElementById('panel-total-investment');
+        const panelTotalWinnings = document.getElementById('panel-total-winnings');
+        const panelNetProfit = document.getElementById('panel-net-profit');
+        const panelNetProfitIcon = document.getElementById('panel-net-profit-icon');
+        const panelNetProfitIconContainer = document.getElementById('panel-net-profit-icon-container');
+
+        // Tarayıcı hafızasından verileri çekme
+        let coupons = JSON.parse(localStorage.getItem('baronda_coupons')) || [];
+
+        // Sayfa yüklendiğinde çalışacak başlangıç ayarları
+        window.addEventListener('DOMContentLoaded', () => {
+            setDefaultDate();
+            renderApp();
+        });
+
+        // Bugünü varsayılan tarih yapma (YYYY-MM-DD formatı input için gereklidir)
+        function setDefaultDate() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            dateInput.value = `${year}-${month}-${day}`;
+        }
+
+        // Tarihi gg.aa.yyyy formatına dönüştüren yardımcı fonksiyon
+        function formatDateToDisplay(dateStr) {
+            if (!dateStr) return '-';
+            const parts = dateStr.split('-');
+            if (parts.length === 3) {
+                return `${parts[2]}.${parts[1]}.${parts[0]}`;
+            }
+            return dateStr;
+        }
+
+        // Otomatik Kazanç Hesaplama Motoru
+        function calculatePotentialWin() {
+            const odds = parseFloat(oddsInput.value) || 0;
+            const amount = parseFloat(amountInput.value) || 0;
+            const win = odds * amount;
+            displayPossibleWin.textContent = win.toFixed(2) + ' ₺';
+        }
+
+        oddsInput.addEventListener('input', calculatePotentialWin);
+        amountInput.addEventListener('input', calculatePotentialWin);
+
+        // Yeni Kupon Ekleme İşlemi
+        couponForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const dateValue = dateInput.value;
+            const matchValue = document.getElementById('coupon-match').value.trim();
+            const typeValue = document.getElementById('coupon-type').value.trim();
+            const scoreValue = document.getElementById('coupon-score').value.trim() || '-';
+            const oddsValue = parseFloat(oddsInput.value) || 0;
+            const amountValue = parseFloat(amountInput.value) || 0;
+            const winValue = parseFloat((oddsValue * amountValue).toFixed(2));
+
+            const newCoupon = {
+                id: Date.now(),
+                date: dateValue,
+                match: matchValue,
+                type: typeValue,
+                score: scoreValue,
+                odds: oddsValue,
+                amount: amountValue,
+                win: winValue,
+                status: 'Bekliyor' // Varsayılan durum
+            };
+
+            coupons.push(newCoupon);
+            saveToLocalStorage();
+            renderApp();
+
+            // Formu sıfırlama ve tarihi yeniden ayarlama
+            couponForm.reset();
+            setDefaultDate();
+            displayPossibleWin.textContent = '0.00 ₺';
+        });
+
+        // Silme İşlemi
+        function deleteCoupon(id) {
+            coupons = coupons.filter(c => c.id !== id);
+            saveToLocalStorage();
+            renderApp();
+        }
+
+        // Kupon Durumu Değiştirme (Bekliyor / Kazandı / Kaybetti)
+        function updateCouponStatus(id, newStatus) {
+            coupons = coupons.map(c => {
+                if (c.id === id) {
+                    return { ...c, status: newStatus };
+                }
+                return c;
+            });
+            saveToLocalStorage();
+            renderApp();
+        }
+
+        // Verileri Tarayıcı Hafızasına (Local Storage) Kaydetme
+        function saveToLocalStorage() {
+            localStorage.setItem('baronda_coupons', JSON.stringify(coupons));
+        }
+
+        // Finansal Özet ve Kar/Zarar Paneli Güncellemesi
+        function updateFinancialSummary() {
+            let totalInvestment = 0;
+            let totalWinnings = 0;
+
+            coupons.forEach(c => {
+                totalInvestment += c.amount;
+                // Sadece "Kazandı" olarak işaretlenen kuponlardan elde edilen toplam getiri
+                if (c.status === 'Kazandı') {
+                    totalWinnings += c.win;
+                }
+            });
+
+            const netProfit = totalWinnings - totalInvestment;
+
+            // Panelleri ekrana yazdır
+            panelTotalInvestment.textContent = totalInvestment.toFixed(2) + ' ₺';
+            panelTotalWinnings.textContent = totalWinnings.toFixed(2) + ' ₺';
+            panelNetProfit.textContent = (netProfit >= 0 ? '+' : '') + netProfit.toFixed(2) + ' ₺';
+
+            // Kar/Zarar durumuna göre dinamik renk değişimi
+            if (netProfit > 0) {
+                panelNetProfit.className = 'text-2xl font-bold text-emerald-400 mt-1';
+                panelNetProfitIconContainer.className = 'bg-emerald-950/80 text-emerald-400 p-3 rounded-lg text-xl';
+                panelNetProfitIcon.className = 'fa-solid fa-arrow-trend-up';
+            } else if (netProfit < 0) {
+                panelNetProfit.className = 'text-2xl font-bold text-rose-500 mt-1';
+                panelNetProfitIconContainer.className = 'bg-rose-950/80 text-rose-500 p-3 rounded-lg text-xl';
+                panelNetProfitIcon.className = 'fa-solid fa-arrow-trend-down';
+            } else {
+                panelNetProfit.className = 'text-2xl font-bold text-slate-300 mt-1';
+                panelNetProfitIconContainer.className = 'bg-slate-800/80 text-slate-400 p-3 rounded-lg text-xl';
+                panelNetProfitIcon.className = 'fa-solid fa-scale-balanced';
+            }
+        }
+
+        // Tabloyu ve tüm arayüzü yeniden çizme (Render)
+        function renderApp() {
+            tableBody.innerHTML = '';
+            couponCountLabel.textContent = `${coupons.length} Kupon`;
+
+            if (coupons.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                
+                // Kuponları tarihlerine göre azalan sırada listelemek (yeniler en üstte) için opsiyonel sıralama
+                const sortedCoupons = [...coupons].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                sortedCoupons.forEach(coupon => {
+                    const row = document.createElement('tr');
+                    row.className = 'border-b border-slate-850 hover:bg-slate-900/40 transition duration-150 text-slate-300';
+
+                    // Duruma göre stil belirleme
+                    let statusSelectClass = '';
+                    if (coupon.status === 'Bekliyor') statusSelectClass = 'bg-amber-950/80 text-amber-400 border border-amber-800/60';
+                    else if (coupon.status === 'Kazandı') statusSelectClass = 'bg-emerald-950/80 text-emerald-400 border border-emerald-800/60';
+                    else if (coupon.status === 'Kaybetti') statusSelectClass = 'bg-rose-950/80 text-rose-400 border border-rose-800/60';
+
+                    row.innerHTML = `
+                        <!-- Tarih -->
+                        <td class="py-4 px-4 text-xs font-semibold text-slate-400">
+                            ${formatDateToDisplay(coupon.date)}
+                        </td>
+                        <!-- Maç & Detay -->
+                        <td class="py-4 px-4">
+                            <div class="font-bold text-white text-sm">${coupon.match}</div>
+                            <div class="text-xs text-slate-400 mt-0.5">
+                                <span class="bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded text-[10px] uppercase font-bold mr-1.5">${coupon.type}</span>
+                                Skor: <span class="text-slate-200">${coupon.score}</span>
+                            </div>
+                        </td>
+                        <!-- Oran / Tutar -->
+                        <td class="py-4 px-4 text-center">
+                            <div class="text-xs text-slate-400">Oran: <span class="text-white font-semibold">${coupon.odds.toFixed(2)}</span></div>
+                            <div class="text-xs text-slate-400 mt-0.5">Tutar: <span class="text-slate-300 font-semibold">${coupon.amount.toFixed(2)} ₺</span></div>
+                        </td>
+                        <!-- Olası Kazanç -->
+                        <td class="py-4 px-4 text-right font-bold text-slate-200">
+                            ${coupon.win.toFixed(2)} ₺
+                        </td>
+                        <!-- Durum Seçici -->
+                        <td class="py-4 px-4 text-center">
+                            <select onchange="updateCouponStatus(${coupon.id}, this.value)" 
+                                class="text-xs rounded-lg px-2.5 py-1 focus:outline-none font-bold cursor-pointer transition ${statusSelectClass}">
+                                <option value="Bekliyor" ${coupon.status === 'Bekliyor' ? 'selected' : ''}>Bekliyor</option>
+                                <option value="Kazandı" ${coupon.status === 'Kazandı' ? 'selected' : ''}>Kazandı</option>
+                                <option value="Kaybetti" ${coupon.status === 'Kaybetti' ? 'selected' : ''}>Kaybetti</option>
+                            </select>
+                        </td>
+                        <!-- İşlem (Sil) -->
+                        <td class="py-4 px-4 text-center">
+                            <button onclick="deleteCoupon(${coupon.id})" 
+                                class="text-slate-500 hover:text-rose-500 p-1.5 rounded-lg hover:bg-rose-950/20 transition duration-150"
+                                title="Kuponu Sil">
+                                <i class="fa-regular fa-trash-can text-sm"></i>
+                            </button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+
+            updateFinancialSummary();
+        }
+    </script>
+</body>
+</html>
